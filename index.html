@@ -1482,6 +1482,31 @@
                                 Teen Anxiety Workbook on Etsy <i data-lucide="external-link" width="18" height="18"></i>
                             </a>
                         </div>
+
+                        <!-- Free Chapter 1 of Stronger Than You Think: email sign-up, then the PDF downloads -->
+                        <div id="teen-chapter" class="mt-8 pt-6 border-t border-stone-800 max-w-xl mx-auto sm:mx-0">
+                            <p class="font-mono text-xs uppercase tracking-[0.22em] font-bold text-orange-400 mb-2">Free Chapter 1 for parents, teachers and school counselors</p>
+                            <p class="text-stone-400 text-sm leading-relaxed mb-4">Chapter 1 explains why a teen's heart races in class when there's no danger, and how Aaliyah, 15, learned to name it. Enter your email and the PDF downloads right away.</p>
+                            <form id="teen-chapter-form" action="https://formsubmit.co/58889c1dddb0e0f0b1f59ab88c96d5bd" method="POST" class="flex flex-col sm:flex-row gap-3">
+                                <input type="hidden" name="_subject" value="New Subscriber: Stronger Than You Think Chapter 1" />
+                                <input type="hidden" name="_captcha" value="false" />
+                                <input type="hidden" name="lead_source" value="Stronger Than You Think free Chapter 1" />
+                                <input type="hidden" name="_autoresponse" value="Thanks for signing up. Here is Chapter 1 of Stronger Than You Think: A Guide for Teens Overcoming Anxiety and Childhood Trauma: https://burnouttobalanceguide.com/stronger-than-you-think-chapter-1-free.pdf  If you'd like the whole book, you can find it here: https://www.amazon.com/dp/B0DTFMFZTT  The Teen Anxiety Workbook that goes with it is on Etsy: https://www.etsy.com/listing/4625892181/teen-anxiety-workbook-fillable-pdf  Andrea" />
+                                <label for="teen-chapter-email" class="sr-only">Email address</label>
+                                <input type="email" id="teen-chapter-email" name="email" placeholder="your@email.com" required autocomplete="email" class="w-full px-5 py-4 rounded-xl text-stone-900 bg-white border border-stone-200 focus:outline-none focus:ring-2 focus:ring-orange-500 placeholder:text-stone-400" />
+                                <button type="submit" class="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold text-white bg-orange-600 hover:bg-orange-700 transition-colors shadow-lg cursor-pointer">
+                                    <i data-lucide="download" class="w-5 h-5"></i> Send Me Chapter 1
+                                </button>
+                            </form>
+                            <p id="teen-chapter-note" class="text-xs text-stone-500 mt-3">You'll also get my newsletter. Unsubscribe any time.</p>
+                            <div id="teen-chapter-success" class="hidden">
+                                <div class="inline-flex items-center gap-2 text-sm font-bold text-green-400 mb-2"><i data-lucide="check-circle" class="w-5 h-5"></i> You're on the list</div>
+                                <p class="text-stone-400 text-sm mb-3">Chapter 1 is downloading now. If it didn't start, tap the link below.</p>
+                                <a id="teen-chapter-download" href="stronger-than-you-think-chapter-1-free.pdf" download="Stronger-Than-You-Think-Chapter-1-free.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-orange-400 font-bold hover:text-amber-50 transition-colors">
+                                    <i data-lucide="download" class="w-5 h-5"></i> Download Chapter 1 (PDF)
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2056,6 +2081,20 @@
             const dl = document.getElementById('chapter-download');
             if (dl) dl.click();
         });
+
+        // 3d. Stronger Than You Think: free Chapter 1 sign-up, then the PDF downloads
+        const teenForm = document.getElementById('teen-chapter-form');
+        if (teenForm) {
+            teenForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                sendSignup(teenForm);
+                teenForm.classList.add('hidden');
+                document.getElementById('teen-chapter-note').classList.add('hidden');
+                document.getElementById('teen-chapter-success').classList.remove('hidden');
+                const dl = document.getElementById('teen-chapter-download');
+                if (dl) dl.click();
+            });
+        }
 
         // 4. Burnout Quiz Logic
         const QUIZ_QUESTIONS = [
