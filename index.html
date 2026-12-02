@@ -933,70 +933,6 @@
       html[data-theme="bloom"] nav { border-bottom: 1px solid var(--c-border); box-shadow: none !important; }
 
       
-      /* ===== TWEAKS PANEL ===== */
-      #tweaks-panel {
-        position: fixed;
-        bottom: 24px;
-        right: 24px;
-        z-index: 100;
-        background: var(--c-bg-alt);
-        border: 1px solid var(--c-border);
-        border-radius: 18px;
-        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-        padding: 18px;
-        width: 280px;
-        font-family: var(--font-sans);
-        display: none;
-      }
-      #tweaks-panel.open { display: block; }
-      #tweaks-panel .tp-title {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--c-text-muted);
-        margin-bottom: 12px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      #tweaks-panel .tp-close {
-        background: none; border: 0; cursor: pointer; color: var(--c-text-muted);
-        font-size: 16px; line-height: 1;
-      }
-      #tweaks-panel .tp-theme-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px;
-        border: 1px solid var(--c-border);
-        border-radius: 10px;
-        cursor: pointer;
-        margin-bottom: 8px;
-        transition: all 0.15s;
-        background: transparent;
-        width: 100%;
-        text-align: left;
-        font-family: inherit;
-      }
-      #tweaks-panel .tp-theme-row:hover { border-color: var(--c-accent); }
-      #tweaks-panel .tp-theme-row.active {
-        border-color: var(--c-accent);
-        background: var(--c-accent-softer);
-      }
-      #tweaks-panel .tp-swatches {
-        display: flex;
-        gap: 3px;
-      }
-      #tweaks-panel .tp-swatch {
-        width: 14px; height: 20px; border-radius: 3px;
-        border: 1px solid rgba(0,0,0,0.08);
-      }
-      #tweaks-panel .tp-label { font-size: 13px; font-weight: 600; color: var(--c-text); }
-      #tweaks-panel .tp-sublabel { font-size: 11px; color: var(--c-text-muted); }
-      #tweaks-panel .tp-text-col { flex: 1; }
-
-      /* Themes are only available with Tweaks enabled on */
     </style>
 
     <!-- Site CSS, built from Tailwind by tools/build-assets.mjs. Kept last in the head so it wins over the page styles above, the same as the old Tailwind CDN did. -->
@@ -1224,7 +1160,7 @@
                         <span class="vitals-chip"><span class="vitals-dot" style="background:#f59e0b"></span>Tachycardic <small>3 to 5 yes</small></span>
                         <span class="vitals-chip"><span class="vitals-dot" style="background:var(--c-accent)"></span>Code Blue <small>6 to 7 yes</small></span>
                     </div>
-                    <p class="text-sm text-stone-500 flex items-center gap-2"><i data-lucide="heart-pulse" class="w-4 h-4 text-orange-600"></i>Written by an ICU nurse with 27 years at the bedside.</p>
+                    <p class="text-sm text-stone-500 flex items-center gap-2"><i data-lucide="heart-pulse" class="w-4 h-4 text-orange-600"></i>Written by an ICU nurse with over 27 years at the bedside.</p>
                 </div>
 
                 <!-- Right: live monitor -->
@@ -1346,7 +1282,7 @@
                             Now You Can Survive <span class="spot-accent italic font-normal">a Messy Workplace</span>
                         </h2>
                         <p class="text-stone-400 text-lg leading-relaxed mb-8 max-w-xl">
-                            <strong class="text-amber-50 font-semibold">Burnout to Balance: Your 8-Step Guide to Thriving in a Messy Workplace</strong> was written by an ICU nurse with 27 years at the bedside. It teaches you to read your workplace, set healthy limits with your boss and coworkers, and decide whether to stay or leave. You won't find a workbook or a magic formula in it. You'll find eight steps you can use at work this week.
+                            <strong class="text-amber-50 font-semibold">Burnout to Balance: Your 8-Step Guide to Thriving in a Messy Workplace</strong> was written by an ICU nurse with over 27 years at the bedside. It teaches you to read your workplace, set healthy limits with your boss and coworkers, and decide whether to stay or leave. You won't find a workbook or a magic formula in it. You'll find eight steps you can use at work this week.
                         </p>
 
                         <div class="flex flex-col sm:flex-row gap-3 mb-6">
@@ -1782,7 +1718,7 @@
                                 <p class="reader-eyebrow">Andrea Gomez</p>
                                 <h2 class="reader-booktitle">Burnout<br>to Balance</h2>
                                 <p class="reader-subtitle">Your 8-Step Guide to Thriving in a Messy Workplace</p>
-                                <p class="reader-tiny">Written by an ICU nurse with 27 years at the bedside</p>
+                                <p class="reader-tiny">Written by an ICU nurse with over 27 years at the bedside</p>
                             </div>
                             <span class="reader-folio">1</span>
                         </article>
@@ -2409,95 +2345,9 @@ Andrea`
         });
     </script>
 
-    <!-- Tweaks Panel -->
-    <div id="tweaks-panel" role="dialog" aria-label="Tweaks">
-      <div class="tp-title">
-        <span>Tweaks: Direction</span>
-        <button class="tp-close" id="tp-close" aria-label="Close">✕</button>
-      </div>
-      <button class="tp-theme-row" data-set-theme="quiet">
-        <div class="tp-swatches">
-          <div class="tp-swatch" style="background:#f3f1ed"></div>
-          <div class="tp-swatch" style="background:#141413"></div>
-          <div class="tp-swatch" style="background:#e63946"></div>
-        </div>
-        <div class="tp-text-col">
-          <div class="tp-label">Plain</div>
-          <div class="tp-sublabel">Off-white · charcoal · one red</div>
-        </div>
-      </button>
-      <button class="tp-theme-row" data-set-theme="against">
-        <div class="tp-swatches">
-          <div class="tp-swatch" style="background:#faf7f2"></div>
-          <div class="tp-swatch" style="background:#1a0a0a"></div>
-          <div class="tp-swatch" style="background:#c8322a"></div>
-        </div>
-        <div class="tp-text-col">
-          <div class="tp-label">Against</div>
-          <div class="tp-sublabel">Playfair italic · crimson · op-ed</div>
-        </div>
-      </button>
-      <button class="tp-theme-row" data-set-theme="bloom">
-        <div class="tp-swatches">
-          <div class="tp-swatch" style="background:#f1ebe3"></div>
-          <div class="tp-swatch" style="background:#7d5a85"></div>
-          <div class="tp-swatch" style="background:#b5654a"></div>
-        </div>
-        <div class="tp-text-col">
-          <div class="tp-label">Bloom</div>
-          <div class="tp-sublabel">Instrument Serif · plum & clay</div>
-        </div>
-      </button>
-    </div>
-
     <script>
-      // Theme state
-      const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-        "theme": "against"
-      }/*EDITMODE-END*/;
-
-      function applyTheme(name) {
-        document.documentElement.setAttribute('data-theme', name);
-        document.querySelectorAll('#tweaks-panel .tp-theme-row').forEach(r => {
-          r.classList.toggle('active', r.getAttribute('data-set-theme') === name);
-        });
-        try { localStorage.setItem('b2b-theme', name); } catch(e) {}
-      }
-
-      // Init from localStorage or defaults
-      (function () {
-        let saved = null;
-        try { saved = localStorage.getItem('b2b-theme'); } catch(e) {}
-        applyTheme(saved || TWEAK_DEFAULTS.theme || 'quiet');
-      })();
-
-      // Wire theme buttons
-      document.querySelectorAll('#tweaks-panel .tp-theme-row').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = btn.getAttribute('data-set-theme');
-          applyTheme(t);
-          if (window.parent !== window) {
-            window.parent.postMessage({type: '__edit_mode_set_keys', edits: {theme: t}}, '*');
-          }
-        });
-      });
-
-      // Edit-mode host integration
-      window.addEventListener('message', (ev) => {
-        const d = ev.data || {};
-        if (d.type === '__activate_edit_mode') {
-          document.getElementById('tweaks-panel').classList.add('open');
-        } else if (d.type === '__deactivate_edit_mode') {
-          document.getElementById('tweaks-panel').classList.remove('open');
-        }
-      });
-      document.getElementById('tp-close').addEventListener('click', () => {
-        document.getElementById('tweaks-panel').classList.remove('open');
-      });
-      // Announce tweak mode availability
-      try {
-        window.parent.postMessage({type: '__edit_mode_available'}, '*');
-      } catch (e) {}
+      // The page uses one look ("against"). Clear any old theme a visitor saved from the retired switcher.
+      try { localStorage.removeItem('b2b-theme'); } catch (e) {}
     </script>
 
     <!-- ABOUT VIDEO: load the animated cover only when #about is near, then loop it like a gif.
