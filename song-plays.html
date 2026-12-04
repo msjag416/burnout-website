@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Private page for JoAnne: not linked from the site, not in the sitemap, kept out of search results. -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Song Plays | Burnout to Balance</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #faf7f2; color: #1c1c1f; font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+        main { flex: 1; display: grid; place-items: center; padding: 2rem 1rem; }
+        .card { width: 100%; max-width: 26rem; background: #fff; border: 2px solid #1c1c1f; border-radius: 1.25rem; padding: 2rem 1.5rem; text-align: center; box-shadow: 0 10px 30px rgba(28,28,31,0.12); }
+        .label { margin: 0; font: 700 0.75rem/1 ui-monospace, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #c8322a; }
+        h1 { margin: 0.6rem 0 0; font: 700 1.6rem/1.2 Georgia, "Playfair Display", serif; }
+        .count { margin: 1.25rem 0 0.25rem; font: 800 4.5rem/1 Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
+        .unit { margin: 0; color: #57575c; }
+        .updated { margin: 1rem 0 0; font-size: 0.875rem; color: #6b6b70; }
+        button { margin-top: 1.25rem; font: 700 0.9rem/1 Inter, system-ui, sans-serif; padding: 0.75rem 1.25rem; border-radius: 999px; border: 0; background: #c8322a; color: #fff; cursor: pointer; }
+        button:focus-visible { outline: 3px solid #1c1c1f; outline-offset: 3px; }
+        .note { margin: 1.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid #e8dcd4; font-size: 0.875rem; color: #57575c; text-align: left; }
+        .note p { margin: 0 0 0.6rem; }
+        a { color: #c8322a; }
+        footer { padding: 1.25rem; text-align: center; font-size: 0.8rem; color: #6b6b70; }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="card">
+            <p class="label">Just for you</p>
+            <h1>Burnout to Balance song</h1>
+            <p class="count" id="count">...</p>
+            <p class="unit" id="unit">plays</p>
+            <p class="updated" id="updated">Loading the count</p>
+            <button type="button" id="refresh">Refresh the count</button>
+            <div class="note">
+                <p>One play is added each time the song starts from the beginning on <a href="/">burnouttobalanceguide.com</a>. Turning it back on after a mute doesn't add another play.</p>
+                <p>Opening this page on a phone or computer marks that device as yours, so your own listens there aren't counted.</p>
+                <p>This page isn't linked anywhere on the site, and search engines are told to skip it. Bookmark it to check your count.</p>
+            </div>
+        </div>
+    </main>
+    <footer>&copy; <span id="copyright-year">2026</span> Andrea Gomez</footer>
+
+    <script>
+      document.getElementById('copyright-year').textContent = new Date().getFullYear();
+      // Mark this device as JoAnne's so the home page doesn't count her own plays.
+      try { localStorage.setItem('b2b-song-owner', '1'); } catch (e) {}
+
+      var GET_URL = 'https://abacus.jasoncameron.dev/get/burnouttobalanceguide.com/song-plays';
+      var countEl = document.getElementById('count');
+      var unitEl = document.getElementById('unit');
+      var updatedEl = document.getElementById('updated');
+
+      function load() {
+        updatedEl.textContent = 'Loading the count';
+        fetch(GET_URL + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+          .then(function (r) {
+            if (r.status === 404) return { value: 0 };
+            if (!r.ok) throw new Error('status ' + r.status);
+            return r.json();
+          })
+          .then(function (data) {
+            var n = Number(data.value) || 0;
+            countEl.textContent = n.toLocaleString();
+            unitEl.textContent = n === 1 ? 'play' : 'plays';
+            updatedEl.textContent = 'Checked at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          })
+          .catch(function () {
+            countEl.textContent = '?';
+            updatedEl.textContent = "The counter didn't answer. Try Refresh in a minute.";
+          });
+      }
+      document.getElementById('refresh').addEventListener('click', load);
+      load();
+    </script>
+</body>
+</html>

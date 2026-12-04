@@ -689,6 +689,24 @@
           .hero-book-float { animation: none; }
           .hero-book { transition: none; }
         }
+
+        /* SITE SONG: small play / mute button fixed to the bottom left corner */
+        .song-pill { position: fixed; left: 1rem; bottom: 1rem; z-index: 45; display: inline-flex; align-items: center; gap: 0.55rem; height: 2.75rem; padding: 0 1rem 0 0.4rem; border-radius: 999px; border: 2px solid #1c1c1f; background: #faf7f2; color: #1c1c1f; font: 700 0.875rem/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(28,28,31,0.18); transition: transform 0.2s, box-shadow 0.2s; -webkit-tap-highlight-color: transparent; }
+        .song-pill:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(28,28,31,0.22); }
+        .song-pill:focus-visible { outline: 3px solid #c8322a; outline-offset: 3px; }
+        .song-pill-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: #c8322a; color: #fff; flex: none; }
+        .song-pill-icon svg { width: 1rem; height: 1rem; }
+        .song-pill .song-ico-on { display: none; }
+        .song-pill.is-playing .song-ico-on { display: block; }
+        .song-pill.is-playing .song-ico-off { display: none; }
+        .song-bars { display: none; align-items: flex-end; gap: 2px; height: 0.9rem; }
+        .song-pill.is-playing .song-bars { display: inline-flex; }
+        .song-bars i { display: block; width: 3px; height: 100%; background: #c8322a; border-radius: 2px; transform-origin: bottom; animation: songBar 0.9s ease-in-out infinite; }
+        .song-bars i:nth-child(2) { animation-delay: -0.3s; }
+        .song-bars i:nth-child(3) { animation-delay: -0.6s; }
+        @keyframes songBar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+        @media (max-width: 359px) { .song-pill { left: 0.6rem; bottom: 0.6rem; font-size: 0.8rem; padding-right: 0.8rem; } }
+        @media (prefers-reduced-motion: reduce) { .song-bars i { animation: none; transform: scaleY(0.7); } .song-pill { transition: none; } }
     </style>
 
     <!-- Theme System (color + font swaps via CSS variables) -->
@@ -2421,6 +2439,105 @@ Andrea`
         } else {
           window.addEventListener('load', start);
         }
+      })();
+    </script>
+
+    <!-- SITE SONG: "Burnout to Balance" by Andrea Gomez.
+         Browsers don't let a page start sound on its own for most visitors, so the song tries to start
+         after the page loads, and if the browser says no, it starts on the visitor's first tap or key press.
+         The button in the corner mutes it (and remembers that choice) or plays it again.
+         Each time the song starts from the beginning, one play is added to a private counter
+         (abacus.jasoncameron.dev, key burnouttobalanceguide.com/song-plays). JoAnne reads it at /song-plays.html. -->
+    <audio id="site-song" src="burnout-to-balance-song.mp3" preload="none"></audio>
+    <button type="button" id="song-pill" class="song-pill" aria-pressed="false" title="Burnout to Balance, the song by Andrea Gomez">
+        <span class="song-pill-icon" aria-hidden="true">
+            <svg class="song-ico-off" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            <svg class="song-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        </span>
+        <span class="song-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="song-pill-text">Play my song</span>
+    </button>
+    <script>
+      (function () {
+        var audio = document.getElementById('site-song');
+        var pill = document.getElementById('song-pill');
+        var label = document.getElementById('song-pill-text');
+        if (!audio || !pill) return;
+        var COUNT_URL = 'https://abacus.jasoncameron.dev/hit/burnouttobalanceguide.com/song-plays';
+        var store = {
+          get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+          set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        };
+        var counted = false;      // one count per start from the beginning
+        var waiting = false;      // waiting for a first tap because the browser blocked sound
+        var gestures = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'];
+
+        function show(playing) {
+          pill.classList.toggle('is-playing', playing);
+          pill.setAttribute('aria-pressed', playing ? 'true' : 'false');
+          label.textContent = playing ? 'Mute song' : (audio.ended ? 'Play again' : 'Play my song');
+          pill.setAttribute('aria-label', playing ? 'Mute the Burnout to Balance song' : 'Play the Burnout to Balance song');
+        }
+
+        function play() {
+          var p = audio.play();
+          return (p && p.then) ? p : Promise.resolve();
+        }
+
+        function stopWaiting() {
+          if (!waiting) return;
+          waiting = false;
+          gestures.forEach(function (g) { document.removeEventListener(g, onGesture, true); });
+        }
+        function onGesture(e) {
+          if (pill.contains(e.target)) return;           // the button handles its own taps
+          if (e.type === 'keydown' && e.key === 'Escape') return;
+          play().then(stopWaiting).catch(function () {});
+        }
+        function waitForTap() {
+          if (waiting) return;
+          waiting = true;
+          gestures.forEach(function (g) { document.addEventListener(g, onGesture, true); });
+        }
+
+        // Count a play each time the song starts from the beginning (not when it resumes after a mute).
+        // The private count page sets b2b-song-owner on JoAnne's own devices so her plays aren't counted.
+        audio.addEventListener('playing', function () {
+          show(true);
+          if (counted || audio.currentTime > 1) return;
+          counted = true;
+          if (store.get('b2b-song-owner') === '1') return;
+          try { fetch(COUNT_URL, { mode: 'cors', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(function () {}); } catch (e) {}
+        });
+        audio.addEventListener('pause', function () { show(false); });
+        audio.addEventListener('ended', function () { counted = false; audio.currentTime = 0; show(false); label.textContent = 'Play again'; });
+
+        pill.addEventListener('click', function () {
+          stopWaiting();
+          if (!audio.paused) {
+            audio.pause();
+            store.set('b2b-song-off', '1');
+          } else {
+            store.set('b2b-song-off', '0');
+            play().catch(function () {});
+          }
+        });
+
+        // If the visitor presses play on the Spotify podcast player, stop the song so the two don't overlap.
+        window.addEventListener('blur', function () {
+          setTimeout(function () {
+            var el = document.activeElement;
+            if (el && el.tagName === 'IFRAME' && !audio.paused) audio.pause();
+          }, 0);
+        });
+
+        // Visitors who muted the song before keep it off; everyone else gets the song.
+        function autoStart() {
+          if (store.get('b2b-song-off') === '1') return;
+          play().catch(waitForTap);
+        }
+        if (document.readyState === 'complete') setTimeout(autoStart, 800);
+        else window.addEventListener('load', function () { setTimeout(autoStart, 800); });
       })();
     </script>
 
