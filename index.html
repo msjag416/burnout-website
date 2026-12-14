@@ -2338,6 +2338,7 @@ Andrea`
             document.getElementById('quiz-tier-field').value = tierLabels[tierKey];
             document.getElementById('quiz-score-field').value = score + ' / ' + QUIZ_QUESTIONS.length;
             document.getElementById('quiz-autoresponse').value = TIER_AUTORESPONSES[tierKey];
+            if (window.b2bTrackQuizSignup) window.b2bTrackQuizSignup();
             sendSignup(quizEmailForm);
             showResult();
             // Start the free Chapter 5 download (still part of the button press, so browsers allow it)
@@ -2439,6 +2440,57 @@ Andrea`
         } else {
           window.addEventListener('load', start);
         }
+      })();
+    </script>
+
+    <!-- FACEBOOK COUNTS: counts visits from the ExpertRNs Facebook page and burnout check sign-ups from those visitors,
+         on the same private counter as the song (abacus.jasoncameron.dev, keys burnouttobalanceguide.com/fb-*).
+         A visit counts once per browser session. JoAnne's own devices (marked by /song-plays.html or /facebook-stats.html) aren't counted.
+         Every sign-up form also gets a hidden "came_from" field, so each FormSubmit email says where the person came from.
+         JoAnne reads the counts at /facebook-stats.html. -->
+    <script>
+      (function () {
+        var BASE = 'https://abacus.jasoncameron.dev/hit/burnouttobalanceguide.com/';
+        var ss = {
+          get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+          set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+        };
+        var owner = false;
+        try { owner = localStorage.getItem('b2b-song-owner') === '1'; } catch (e) {}
+
+        var params = new URLSearchParams(location.search);
+        var source = (params.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '');
+        var content = (params.get('utm_content') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        var refHost = '';
+        try { refHost = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+        // Facebook links with no tag (the bio, the Website link) arrive with facebook.com as the referrer
+        if (!source && /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(refHost)) { source = 'facebook'; content = 'no_tag'; }
+
+        if (source && !ss.get('b2b-source')) ss.set('b2b-source', source + (content ? ' (' + content + ')' : ''));
+        var cameFrom = ss.get('b2b-source') || (refHost && refHost.indexOf('burnouttobalanceguide.com') === -1 ? 'link from ' + refHost : 'typed in, bookmark or unknown');
+        var fromFacebook = cameFrom.indexOf('facebook') === 0;
+
+        function hit(key) {
+          if (owner) return;
+          fetch(BASE + key, { cache: 'no-store', credentials: 'omit', keepalive: true }).catch(function () {});
+        }
+
+        if (source === 'facebook' && !ss.get('b2b-fb-counted')) {
+          ss.set('b2b-fb-counted', '1');
+          var known = ['page_button', 'pinned_post', 'no_tag'];
+          hit('fb-visits');
+          hit('fb-visits-' + (known.indexOf(content) > -1 ? content : 'other'));
+        }
+
+        document.querySelectorAll('form[action*="formsubmit.co"]').forEach(function (f) {
+          var field = document.createElement('input');
+          field.type = 'hidden';
+          field.name = 'came_from';
+          field.value = cameFrom;
+          f.appendChild(field);
+        });
+
+        window.b2bTrackQuizSignup = function () { if (fromFacebook) hit('fb-quiz-signups'); };
       })();
     </script>
 

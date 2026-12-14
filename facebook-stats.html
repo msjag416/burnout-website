@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Private page for JoAnne: not linked from the site, not in the sitemap, kept out of search results. -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Facebook Visits | Burnout to Balance</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #faf7f2; color: #1c1c1f; font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+        main { flex: 1; display: grid; place-items: center; padding: 2rem 1rem; }
+        .card { width: 100%; max-width: 30rem; background: #fff; border: 2px solid #1c1c1f; border-radius: 1.25rem; padding: 2rem 1.5rem; box-shadow: 0 10px 30px rgba(28,28,31,0.12); }
+        .label { margin: 0; font: 700 0.75rem/1 ui-monospace, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #c8322a; text-align: center; }
+        h1 { margin: 0.6rem 0 1.25rem; font: 700 1.6rem/1.2 Georgia, "Playfair Display", serif; text-align: center; }
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 0.65rem 0.25rem; border-bottom: 1px solid #e8dcd4; }
+        td.n { text-align: right; font-weight: 800; font-size: 1.25rem; }
+        tr.total td { font-weight: 700; }
+        .updated { margin: 1rem 0 0; font-size: 0.875rem; color: #6b6b70; text-align: center; }
+        .center { text-align: center; }
+        button { margin-top: 1rem; font: 700 0.9rem/1 Inter, system-ui, sans-serif; padding: 0.75rem 1.25rem; border-radius: 999px; border: 0; background: #c8322a; color: #fff; cursor: pointer; }
+        button:focus-visible { outline: 3px solid #1c1c1f; outline-offset: 3px; }
+        .note { margin: 1.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid #e8dcd4; font-size: 0.875rem; color: #57575c; }
+        .note p { margin: 0 0 0.6rem; }
+        a { color: #c8322a; }
+        footer { padding: 1.25rem; text-align: center; font-size: 0.8rem; color: #6b6b70; }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="card">
+            <p class="label">Just for you</p>
+            <h1>Visits from Facebook</h1>
+            <table>
+                <tr class="total"><td>All visits from Facebook</td><td class="n" data-key="fb-visits">...</td></tr>
+                <tr><td>From the Learn more button</td><td class="n" data-key="fb-visits-page_button">...</td></tr>
+                <tr><td>From the pinned post</td><td class="n" data-key="fb-visits-pinned_post">...</td></tr>
+                <tr><td>From the bio or Website link</td><td class="n" data-key="fb-visits-no_tag">...</td></tr>
+                <tr><td>From other Facebook links</td><td class="n" data-key="fb-visits-other">...</td></tr>
+                <tr class="total"><td>Burnout check sign-ups from Facebook visitors</td><td class="n" data-key="fb-quiz-signups">...</td></tr>
+            </table>
+            <p class="updated" id="updated">Loading the counts</p>
+            <div class="center"><button type="button" id="refresh">Refresh the counts</button></div>
+            <div class="note">
+                <p>Counting started on December 13, 2026, when the ExpertRNs page was updated. A visit counts once each time someone opens <a href="/">burnouttobalanceguide.com</a> from Facebook, not for every page they look at.</p>
+                <p>Each sign-up email from FormSubmit now has a "came_from" line, so you can see which ones came from Facebook.</p>
+                <p>Opening this page on a phone or computer marks that device as yours, so your own visits there aren't counted.</p>
+                <p>This page isn't linked anywhere on the site, and search engines are told to skip it. Bookmark it to check your counts.</p>
+            </div>
+        </div>
+    </main>
+    <footer>&copy; <span id="copyright-year">2026</span> Andrea Gomez</footer>
+
+    <script>
+      document.getElementById('copyright-year').textContent = new Date().getFullYear();
+      // Mark this device as JoAnne's so the home page doesn't count her own visits or song plays.
+      try { localStorage.setItem('b2b-song-owner', '1'); } catch (e) {}
+
+      var GET_BASE = 'https://abacus.jasoncameron.dev/get/burnouttobalanceguide.com/';
+      var cells = document.querySelectorAll('[data-key]');
+      var updatedEl = document.getElementById('updated');
+
+      function loadOne(cell) {
+        return fetch(GET_BASE + cell.getAttribute('data-key') + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+          .then(function (r) {
+            if (r.status === 404) return { value: 0 };
+            if (!r.ok) throw new Error('status ' + r.status);
+            return r.json();
+          })
+          .then(function (data) { cell.textContent = (Number(data.value) || 0).toLocaleString(); })
+          .catch(function () { cell.textContent = '?'; throw new Error('no answer'); });
+      }
+
+      function load() {
+        updatedEl.textContent = 'Loading the counts';
+        Promise.all(Array.prototype.map.call(cells, loadOne))
+          .then(function () {
+            updatedEl.textContent = 'Checked at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          })
+          .catch(function () {
+            updatedEl.textContent = "The counter didn't answer. Try Refresh in a minute.";
+          });
+      }
+      document.getElementById('refresh').addEventListener('click', load);
+      load();
+    </script>
+</body>
+</html>
